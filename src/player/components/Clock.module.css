@@ -1,0 +1,15 @@
+.clock {
+  justify-self: center;
+  font-size: clamp(0.85rem, 2.2vh, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: rgba(247, 248, 251, 0.92);
+}
+
+@media (max-height: 400px) {
+  .clock {
+    font-size: 0.82rem;
+  }
+}

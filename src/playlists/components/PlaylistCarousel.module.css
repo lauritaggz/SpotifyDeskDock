@@ -1,0 +1,121 @@
+.wrap {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  flex: 1;
+}
+
+.scroll {
+  height: 100%;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding-right: 36px;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  flex: 0 0 168px;
+  min-width: 168px;
+  height: 54px;
+  min-height: 44px;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  text-align: left;
+  scroll-snap-align: start;
+}
+
+.active {
+  border-color: rgba(125, 255, 208, 0.4);
+  background: rgba(125, 255, 208, 0.12);
+}
+
+.thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: inherit;
+}
+
+.card strong {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.52rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hint {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(to right, transparent, rgba(8, 10, 16, 0.85) 70%);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.4rem;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card {
+    background: rgba(18, 22, 32, 0.92);
+  }
+}
+
+@media (max-width: 720px) {
+  .card {
+    flex-basis: 150px;
+    min-width: 150px;
+  }
+}
+
+@media (max-height: 390px) {
+  .card {
+    height: 48px;
+  }
+
+  .thumb {
+    width: 36px;
+    height: 36px;
+  }
+}

@@ -1,0 +1,339 @@
+.stage {
+  --player-card-min-height: clamp(260px, 48dvh, 390px);
+  position: relative;
+  z-index: 2;
+  width: min(1180px, calc(100vw - 64px));
+  height: calc(100dvh - var(--header-height, 54px) - 32px);
+  max-height: 650px;
+  margin-inline: auto;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(340px, 430px) minmax(500px, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  padding: 0;
+}
+
+.artworkPanel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 100%;
+  max-width: 430px;
+  justify-self: center;
+}
+
+.artworkHalo {
+  position: absolute;
+  inset: -14%;
+  border-radius: 40%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgb(var(--art-primary, 90 70 140) / 0.4),
+    transparent 62%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 400ms ease;
+}
+
+.artworkPanel > :global(article),
+.artworkPanel > * {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.panel {
+  position: relative;
+  z-index: 4;
+  min-width: 0;
+  width: 100%;
+  height: var(--player-card-min-height);
+  min-height: var(--player-card-min-height);
+  max-height: var(--player-card-min-height);
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: clamp(24px, 3vw, 38px);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  text-align: center;
+  overflow: visible;
+}
+
+.panelGrid {
+  display: grid;
+  grid-template-rows:
+    auto
+    minmax(72px, 1fr)
+    auto
+    22px
+    auto;
+  gap: 0.45rem;
+  min-width: 0;
+  height: 100%;
+  align-content: stretch;
+}
+
+.eyebrowRow {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto);
+  align-items: start;
+  gap: 12px;
+  min-height: 1.25rem;
+}
+
+.deviceSlot {
+  position: relative;
+  z-index: 60;
+  justify-self: end;
+  max-width: min(230px, 36vw);
+  min-width: 0;
+}
+
+.now {
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-align: left;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metaBlock {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
+  overflow: hidden;
+  transition: opacity 180ms ease;
+}
+
+.metaChanging {
+  opacity: 0.72;
+}
+
+.albumLine {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3.6vh, 2.15rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  word-break: break-word;
+  max-height: 2.4em;
+}
+
+.artist {
+  margin: 0;
+  font-size: clamp(0.85rem, 2vh, 1.05rem);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timelineRow {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.statusRow {
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.volumeInline {
+  width: min(160px, 36%);
+  min-width: 0;
+  flex: 0 1 auto;
+  margin-right: auto;
+}
+
+.volumeUnavailable,
+.compactError,
+.attribution,
+.staleInline {
+  margin: 0;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.compactError {
+  color: rgba(255, 180, 160, 0.92);
+}
+
+.attribution a {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.staleInline {
+  color: rgba(255, 210, 150, 0.9);
+}
+
+.controlsRow {
+  display: flex;
+  justify-content: center;
+  min-height: 3rem;
+  width: 100%;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel {
+    background: rgba(18, 22, 32, 0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metaBlock,
+  .artworkHalo {
+    transition: none;
+  }
+
+  .metaChanging {
+    opacity: 1;
+  }
+}
+
+/* 800–1099 */
+@media (max-width: 1099px) {
+  .stage {
+    width: min(960px, calc(100vw - 32px));
+    height: calc(100dvh - var(--header-height, 48px) - 20px);
+    max-height: none;
+    grid-template-columns: minmax(220px, 34vw) minmax(0, 1fr);
+    gap: clamp(16px, 3vw, 32px);
+  }
+
+  .artworkPanel {
+    max-width: 280px;
+  }
+
+  .panel {
+    --player-card-min-height: clamp(250px, 56dvh, 340px);
+    padding: 16px 20px;
+  }
+}
+
+/* Landscape dock prioritario */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stage {
+    width: min(100%, 980px);
+    height: calc(100dvh - 58px);
+    grid-template-columns: clamp(150px, 30vw, 260px) minmax(0, 1fr);
+    gap: clamp(14px, 3vw, 26px);
+  }
+
+  .artworkPanel {
+    max-width: min(100%, calc(100dvh - 96px), 240px);
+  }
+
+  .panel {
+    --player-card-min-height: min(274px, calc(100dvh - 76px));
+    height: var(--player-card-min-height);
+    min-height: var(--player-card-min-height);
+    max-height: var(--player-card-min-height);
+    padding: 14px 18px;
+    border-radius: 24px;
+  }
+
+  .panelGrid {
+    grid-template-rows:
+      auto
+      minmax(56px, 1fr)
+      auto
+      20px
+      auto;
+    gap: 0.3rem;
+  }
+
+  .title {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    max-height: 1.2em;
+    font-size: clamp(1.05rem, 4.2vh, 1.45rem);
+  }
+
+  .albumLine {
+    display: none;
+  }
+
+  .deviceSlot {
+    max-width: 150px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 390px) {
+  .panel {
+    --player-card-min-height: min(250px, calc(100dvh - 64px));
+    padding: 10px 14px;
+  }
+
+  .now {
+    font-size: 0.5rem;
+  }
+}
+
+/* Portrait */
+@media (max-width: 639px), (orientation: portrait) and (max-width: 900px) {
+  .stage {
+    width: 100%;
+    height: auto;
+    min-height: calc(100dvh - var(--header-height, 54px));
+    max-height: none;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    gap: 18px;
+    align-content: start;
+    padding-bottom: 24px;
+  }
+
+  .artworkPanel {
+    width: min(72vw, 340px);
+    max-width: min(72vw, 340px);
+    margin-inline: auto;
+  }
+
+  .panel {
+    --player-card-min-height: 320px;
+    padding: 18px 16px;
+  }
+
+  .deviceSlot {
+    max-width: 9rem;
+  }
+}

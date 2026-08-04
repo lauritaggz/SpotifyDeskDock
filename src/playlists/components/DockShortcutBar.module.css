@@ -1,0 +1,20 @@
+.strip {
+  position: relative;
+  z-index: 4;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 0.35rem 0.55rem 0.55rem;
+  align-items: center;
+}
+
+.likedSlot {
+  flex: none;
+}
+
+@media (max-height: 390px) {
+  .strip {
+    padding-bottom: 0.35rem;
+  }
+}

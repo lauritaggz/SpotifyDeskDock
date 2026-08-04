@@ -1,0 +1,66 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+
+.button:not(:disabled):hover {
+  background: var(--color-bg-hover);
+}
+
+.button:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.button[aria-pressed="true"] {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.md {
+  width: var(--touch-min);
+  height: var(--touch-min);
+}
+
+.lg {
+  width: 64px;
+  height: 64px;
+}
+
+.dominant {
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  border-color: transparent;
+  box-shadow: var(--shadow-soft);
+}
+
+.dominant:not(:disabled):hover {
+  background: var(--color-accent-strong);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.button svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: currentColor;
+}
+
+.lg svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}

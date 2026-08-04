@@ -1,0 +1,101 @@
+.controls {
+  display: grid;
+  grid-template-columns:
+    minmax(44px, 1fr)
+    52px
+    68px
+    52px
+    minmax(44px, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(8px, 1.5vw, 18px);
+  width: min(100%, 520px);
+  margin-inline: auto;
+}
+
+.controlsWithVoice {
+  grid-template-columns:
+    minmax(40px, 1fr)
+    48px
+    64px
+    48px
+    minmax(40px, 1fr)
+    44px;
+}
+
+.control {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-primary);
+}
+
+.control:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.control svg {
+  width: 18px;
+  height: 18px;
+}
+
+.active {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.play {
+  width: 68px;
+  height: 68px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.play:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.play svg {
+  width: 24px;
+  height: 24px;
+}
+
+.voice {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.listening {
+  background: var(--color-accent-soft);
+  box-shadow: 0 0 0 4px rgba(125, 255, 208, 0.1);
+}
+
+.control:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .controls {
+    grid-template-columns: 44px 46px 58px 46px 44px;
+    gap: 8px;
+    width: min(100%, 420px);
+  }
+
+  .play {
+    width: 58px;
+    height: 58px;
+  }
+}

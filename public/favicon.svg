@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Spotify Desk Dock">
+  <rect width="64" height="64" rx="14" fill="#171b20"/>
+  <rect x="10" y="18" width="44" height="28" rx="8" fill="#222830" stroke="#3ecf8e" stroke-width="2"/>
+  <circle cx="24" cy="32" r="6" fill="#3ecf8e"/>
+  <rect x="34" y="27" width="14" height="4" rx="2" fill="#b7c0cc"/>
+  <rect x="34" y="34" width="10" height="3" rx="1.5" fill="#8490a0"/>
+</svg>

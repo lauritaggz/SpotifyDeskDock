@@ -1,0 +1,87 @@
+.root {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  color: var(--color-text-primary);
+  text-align: left;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.chip {
+  height: 54px;
+  min-height: 44px;
+  min-width: 150px;
+  border-radius: 18px;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.rail {
+  width: 56px;
+  min-height: 112px;
+  border-radius: 18px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 0.35rem;
+}
+
+.selected {
+  border-color: rgba(125, 255, 208, 0.45);
+  background: rgba(125, 255, 208, 0.14);
+}
+
+.heart {
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+}
+
+.copy {
+  min-width: 0;
+}
+
+.copy strong {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rail .copy strong {
+  writing-mode: horizontal-tb;
+  font-size: 0.58rem;
+  text-align: center;
+  max-width: 4.5rem;
+  white-space: normal;
+  line-height: 1.15;
+}
+
+.copy small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.55rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .root {
+    background: rgba(18, 22, 32, 0.92);
+  }
+}

@@ -1,0 +1,31 @@
+.button {
+  max-width: 155px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-accent);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+}
+
+.button:hover {
+  background: var(--color-panel-soft);
+  border-color: var(--color-line);
+}
+
+.button svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.name {
+  font-size: 0.625rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

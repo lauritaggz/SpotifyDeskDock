@@ -1,0 +1,22 @@
+.image,
+.fallback {
+  width: min(100%, 220px);
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.image {
+  object-fit: cover;
+  background: var(--color-bg-elevated);
+}
+
+.fallback {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #1f6f55, #163041 55%, #2a2440);
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+}

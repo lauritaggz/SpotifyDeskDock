@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090b0f" />
+    <title>Desk Dock — Prototipo aprobado</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #080a0e;
+        --panel: #11151b;
+        --panel-2: #151a21;
+        --panel-soft: rgba(255, 255, 255, 0.045);
+        --line: rgba(255, 255, 255, 0.1);
+        --text: #f4f6f8;
+        --muted: #929aa6;
+        --green: #62dc80;
+        --green-soft: rgba(98, 220, 128, 0.14);
+        --radius: 15px;
+        --shadow: 0 14px 40px rgba(0, 0, 0, 0.34);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 2px;
+      }
+
+      body {
+        background:
+          radial-gradient(circle at 14% 18%, rgba(59, 105, 87, 0.12), transparent 32%),
+          radial-gradient(circle at 84% 86%, rgba(63, 89, 119, 0.11), transparent 30%),
+          linear-gradient(145deg, #07090d, #0b0f14);
+      }
+
+      .portrait {
+        display: none;
+      }
+      .app {
+        width: 100vw;
+        height: 100dvh;
+        min-width: 640px;
+        min-height: 320px;
+        padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right))
+          max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      }
+
+      .dock {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-rows: 40px minmax(0, 1fr) 67px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(8, 11, 15, 0.94);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar {
+        position: relative;
+        z-index: 20;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(7, 9, 13, 0.88);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+      }
+      .brand-mark {
+        width: 27px;
+        height: 27px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        color: var(--green);
+        background: var(--green-soft);
+        border: 1px solid rgba(98, 220, 128, 0.18);
+      }
+      .brand-mark svg {
+        width: 17px;
+        height: 17px;
+      }
+      .brand strong {
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .clock {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+        color: #d9dde2;
+      }
+
+      .top-actions {
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .device-current,
+      .top-icon {
+        height: 31px;
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: 9px;
+      }
+      .device-current {
+        max-width: 155px;
+        padding: 0 7px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--green);
+      }
+      .device-current svg {
+        width: 14px;
+        height: 14px;
+        flex: none;
+      }
+      .device-current span {
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .top-icon {
+        width: 31px;
+        display: grid;
+        place-items: center;
+      }
+      .top-icon:hover,
+      .device-current:hover {
+        background: var(--panel-soft);
+        border-color: var(--line);
+      }
+      .top-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+      .more-dots {
+        font-size: 22px;
+        line-height: 1;
+        letter-spacing: 1px;
+        padding-bottom: 7px;
+      }
+
+      .device-menu {
+        position: absolute;
+        right: 43px;
+        top: 35px;
+        width: 185px;
+        padding: 7px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: rgba(18, 22, 28, 0.98);
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+        opacity: 0;
+        transform: translateY(-5px) scale(0.98);
+        pointer-events: none;
+        transition: 160ms ease;
+      }
+      .device-menu.open {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+      }
+      .menu-device {
+        width: 100%;
+        height: 42px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        display: grid;
+        grid-template-columns: 25px 1fr 17px;
+        align-items: center;
+        gap: 7px;
+        padding: 0 8px;
+        text-align: left;
+      }
+      .menu-device:hover {
+        background: rgba(255, 255, 255, 0.055);
+      }
+      .menu-device.active {
+        color: var(--green);
+        background: var(--green-soft);
+      }
+      .menu-device svg {
+        width: 16px;
+        height: 16px;
+      }
+      .menu-device span {
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .menu-check {
+        font-size: 13px;
+        text-align: center;
+        color: transparent;
+      }
+      .menu-device.active .menu-check {
+        color: var(--green);
+      }
+
+      .main {
+        min-height: 0;
+        padding: 7px;
+        display: grid;
+        grid-template-columns: minmax(235px, 0.93fr) minmax(360px, 1.37fr);
+        gap: 7px;
+      }
+
+      .panel {
+        min-width: 0;
+        min-height: 0;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: linear-gradient(
+          145deg,
+          rgba(19, 24, 31, 0.92),
+          rgba(13, 17, 22, 0.92)
+        );
+        overflow: hidden;
+      }
+
+      .art-panel {
+        padding: 7px;
+      }
+      .artwork {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        border-radius: 11px;
+        background:
+          linear-gradient(to bottom, rgba(5, 15, 14, 0.05), rgba(3, 9, 11, 0.55)),
+          radial-gradient(circle at 58% 28%, rgba(207, 225, 215, 0.52), transparent 29%),
+          linear-gradient(155deg, #354a45 0 20%, #122b29 47%, #061819 100%);
+      }
+      .forest {
+        position: absolute;
+        inset: 0;
+        opacity: 0.83;
+        background:
+          linear-gradient(
+            150deg,
+            transparent 0 45%,
+            rgba(4, 16, 15, 0.78) 46% 52%,
+            transparent 53%
+          ),
+          linear-gradient(
+            30deg,
+            transparent 0 44%,
+            rgba(5, 21, 19, 0.72) 45% 51%,
+            transparent 52%
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 18px,
+            rgba(4, 16, 15, 0.35) 19px 21px
+          );
+      }
+      .forest::before,
+      .forest::after {
+        content: "";
+        position: absolute;
+        left: -6%;
+        right: -6%;
+        bottom: 0;
+        clip-path: polygon(
+          0 100%,
+          5% 45%,
+          8% 100%,
+          12% 27%,
+          16% 100%,
+          21% 36%,
+          25% 100%,
+          31% 18%,
+          36% 100%,
+          42% 34%,
+          47% 100%,
+          54% 20%,
+          59% 100%,
+          65% 40%,
+          69% 100%,
+          75% 24%,
+          80% 100%,
+          86% 33%,
+          91% 100%,
+          95% 43%,
+          100% 100%
+        );
+        background: #071a18;
+      }
+      .forest::before {
+        height: 74%;
+        opacity: 0.95;
+      }
+      .forest::after {
+        height: 54%;
+        background: #0a2622;
+        opacity: 0.78;
+      }
+      .lake {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 39%;
+        background: linear-gradient(
+          to bottom,
+          rgba(15, 43, 40, 0.74),
+          rgba(3, 14, 15, 0.98)
+        );
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .lake::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          to bottom,
+          transparent 0 5px,
+          rgba(255, 255, 255, 0.025) 6px 7px
+        );
+      }
+      .cover-copy {
+        position: absolute;
+        z-index: 2;
+        left: 0;
+        right: 0;
+        top: 48%;
+        text-align: center;
+        transform: translateY(-50%);
+        text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55);
+      }
+      .cover-copy strong {
+        display: block;
+        font-size: clamp(17px, 3.6vh, 27px);
+        letter-spacing: 0.38em;
+        text-transform: uppercase;
+        font-weight: 500;
+        padding-left: 0.38em;
+      }
+      .cover-copy small {
+        display: block;
+        margin-top: 8px;
+        font-size: 9px;
+        letter-spacing: 0.34em;
+        color: #e7e9e9;
+        padding-left: 0.34em;
+      }
+
+      .player {
+        padding: 10px 13px 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+      }
+      .now {
+        font-size: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--green);
+        font-weight: 800;
+        margin-bottom: 5px;
+      }
+      .track-title {
+        margin: 0;
+        font-size: clamp(24px, 5.3vh, 36px);
+        line-height: 0.95;
+        letter-spacing: -0.05em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .track-artist {
+        margin: 6px 0 0;
+        font-size: 13px;
+        color: #c7ccd2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .track-context {
+        margin-top: 5px;
+        font-size: 10px;
+        color: var(--green);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .timeline {
+        display: grid;
+        grid-template-columns: 29px 1fr 29px;
+        align-items: center;
+        gap: 7px;
+        margin-top: 11px;
+      }
+      .timeline span {
+        font-size: 8px;
+        color: #c7ccd2;
+        font-variant-numeric: tabular-nums;
+      }
+      .range {
+        --value: 36%;
+        width: 100%;
+        height: 18px;
+        margin: 0;
+        appearance: none;
+        background: transparent;
+        cursor: pointer;
+      }
+      .range::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 99px;
+        background: linear-gradient(
+          to right,
+          var(--green) 0 var(--value),
+          rgba(255, 255, 255, 0.16) var(--value) 100%
+        );
+      }
+      .range::-webkit-slider-thumb {
+        appearance: none;
+        width: 13px;
+        height: 13px;
+        margin-top: -4.5px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 3px rgba(98, 220, 128, 0.1);
+      }
+      .range::-moz-range-track {
+        height: 4px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .range::-moz-range-progress {
+        height: 4px;
+        border-radius: 99px;
+        background: var(--green);
+      }
+      .range::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 44px 44px 58px 44px 44px 46px;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(3px, 1vw, 9px);
+        margin-top: 4px;
+      }
+      .control {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 13px;
+        background: transparent;
+        display: grid;
+        place-items: center;
+        color: #e9edf0;
+      }
+      .control:hover {
+        background: rgba(255, 255, 255, 0.055);
+      }
+      .control svg {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .control.active {
+        color: var(--green);
+        background: var(--green-soft);
+      }
+      .play {
+        width: 58px;
+        height: 58px;
+        border: 2px solid var(--green);
+        border-radius: 50%;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.025);
+      }
+      .play svg {
+        width: 23px;
+        height: 23px;
+        fill: currentColor;
+        stroke: none;
+      }
+      .voice {
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        color: var(--green);
+        background: rgba(255, 255, 255, 0.035);
+      }
+      .voice.listening {
+        background: var(--green-soft);
+        box-shadow: 0 0 0 5px rgba(98, 220, 128, 0.08);
+      }
+      .voice-status {
+        min-height: 13px;
+        margin-top: 2px;
+        font-size: 8px;
+        color: var(--muted);
+      }
+
+      .playlist-strip {
+        min-width: 0;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: 155px minmax(0, 1fr);
+        gap: 6px;
+        padding: 6px;
+        background: rgba(7, 9, 13, 0.78);
+      }
+
+      .liked {
+        height: 54px;
+        border: 1px solid rgba(98, 220, 128, 0.2);
+        border-radius: 12px;
+        background: linear-gradient(
+          145deg,
+          rgba(34, 97, 57, 0.55),
+          rgba(12, 39, 28, 0.72)
+        );
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 9px;
+        text-align: left;
+      }
+      .heart {
+        font-size: 30px;
+        line-height: 1;
+        color: var(--green);
+      }
+      .liked strong,
+      .playlist-card strong {
+        display: block;
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .liked small,
+      .playlist-card small {
+        display: block;
+        margin-top: 3px;
+        font-size: 8px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .scroll-wrap {
+        position: relative;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .playlist-scroll {
+        height: 100%;
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+        padding-right: 34px;
+      }
+      .playlist-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .playlist-card {
+        flex: 0 0 165px;
+        height: 54px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.035);
+        display: grid;
+        grid-template-columns: 43px 1fr;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 7px;
+        text-align: left;
+        scroll-snap-align: start;
+      }
+      .playlist-card.active {
+        border-color: rgba(98, 220, 128, 0.32);
+        background: var(--green-soft);
+      }
+      .thumb {
+        width: 43px;
+        height: 43px;
+        border-radius: 9px;
+        background: var(--thumb);
+        position: relative;
+        overflow: hidden;
+      }
+      .thumb::after {
+        content: "";
+        position: absolute;
+        width: 27px;
+        height: 27px;
+        border-radius: 50%;
+        right: -8px;
+        bottom: -8px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+      .scroll-hint {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 32px;
+        pointer-events: none;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(to right, transparent, rgba(8, 10, 14, 0.96) 72%);
+        color: var(--green);
+        font-size: 25px;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 10px;
+        z-index: 60;
+        transform: translate(-50%, 10px);
+        opacity: 0;
+        pointer-events: none;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        background: rgba(21, 25, 32, 0.96);
+        font-size: 9px;
+        transition: 160ms ease;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      .voice-modal {
+        position: absolute;
+        z-index: 50;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(4, 6, 9, 0.7);
+        backdrop-filter: blur(7px);
+        opacity: 0;
+        pointer-events: none;
+        transition: 160ms ease;
+      }
+      .voice-modal.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .voice-card {
+        width: min(390px, 72vw);
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: 17px;
+        background: rgba(19, 23, 29, 0.98);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
+        text-align: center;
+      }
+      .voice-ring {
+        width: 61px;
+        height: 61px;
+        margin: 0 auto 10px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--green);
+        background: var(--green-soft);
+        border: 1px solid rgba(98, 220, 128, 0.24);
+      }
+      .voice-ring svg {
+        width: 28px;
+        height: 28px;
+      }
+      .voice-card h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .voice-card p {
+        margin: 6px 0 12px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.45;
+      }
+      .recognized {
+        min-height: 36px;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.035);
+        font-size: 11px;
+        color: #e8ecef;
+      }
+      .voice-actions {
+        display: flex;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 11px;
+      }
+      .voice-actions button {
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        padding: 0 12px;
+        background: rgba(255, 255, 255, 0.04);
+        font-size: 9px;
+      }
+      .voice-actions .primary {
+        background: var(--green);
+        border-color: var(--green);
+        color: #07110a;
+        font-weight: 800;
+      }
+
+      @media (max-width: 720px) {
+        .brand strong {
+          display: none;
+        }
+        .main {
+          grid-template-columns: minmax(210px, 0.9fr) minmax(340px, 1.4fr);
+        }
+        .controls {
+          grid-template-columns: 40px 40px 54px 40px 40px 42px;
+          gap: 2px;
+        }
+        .control {
+          width: 40px;
+          height: 40px;
+        }
+        .play {
+          width: 54px;
+          height: 54px;
+        }
+        .voice {
+          width: 40px;
+          height: 40px;
+        }
+        .playlist-strip {
+          grid-template-columns: 142px minmax(0, 1fr);
+        }
+        .playlist-card {
+          flex-basis: 150px;
+        }
+      }
+
+      @media (max-height: 350px) {
+        .dock {
+          grid-template-rows: 37px minmax(0, 1fr) 60px;
+        }
+        .main {
+          padding: 5px;
+          gap: 5px;
+        }
+        .art-panel {
+          padding: 5px;
+        }
+        .player {
+          padding: 7px 10px 5px;
+        }
+        .track-artist {
+          margin-top: 3px;
+        }
+        .track-context {
+          margin-top: 2px;
+        }
+        .timeline {
+          margin-top: 6px;
+        }
+        .controls {
+          margin-top: 0;
+        }
+        .voice-status {
+          display: none;
+        }
+        .playlist-strip {
+          padding: 5px;
+        }
+        .liked,
+        .playlist-card {
+          height: 49px;
+        }
+        .thumb {
+          width: 38px;
+          height: 38px;
+        }
+        .playlist-card {
+          grid-template-columns: 38px 1fr;
+        }
+      }
+
+      @media (orientation: portrait) and (max-width: 760px) {
+        .app {
+          display: none;
+        }
+        .portrait {
+          width: 100%;
+          height: 100dvh;
+          padding: 30px;
+          display: grid;
+          place-content: center;
+          text-align: center;
+          background:
+            radial-gradient(circle at top, rgba(98, 220, 128, 0.12), transparent 38%),
+            var(--bg);
+        }
+        .portrait svg {
+          width: 58px;
+          height: 58px;
+          color: var(--green);
+          margin: 0 auto 18px;
+        }
+        .portrait h1 {
+          margin: 0 0 8px;
+          font-size: 27px;
+          letter-spacing: -0.04em;
+        }
+        .portrait p {
+          margin: 0;
+          color: var(--muted);
+          line-height: 1.5;
+          font-size: 14px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <section class="dock" aria-label="Prototipo de Desk Dock">
+        <header class="topbar">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 12v2M9 8v8M13 5v14M17 9v6M21 11v2"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <strong>Desk Dock</strong>
+          </div>
+
+          <div class="clock" id="clock">03:05</div>
+
+          <div class="top-actions">
+            <button
+              class="device-current"
+              id="currentDeviceButton"
+              type="button"
+              aria-label="Dispositivo de reproducción actual"
+            >
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="3"
+                  y="4"
+                  width="18"
+                  height="13"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M8 21h8M12 17v4"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span id="currentDevice">PC Escritorio</span>
+            </button>
+            <button
+              class="top-icon more-dots"
+              id="deviceMenuButton"
+              type="button"
+              aria-label="Mostrar dispositivos"
+              aria-expanded="false"
+            >
+              ⋮
+            </button>
+            <button
+              class="top-icon"
+              type="button"
+              aria-label="Ajustes"
+              data-toast="Ajustes disponibles en una próxima iteración"
+            >
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                <path
+                  d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.5 1A7 7 0 0 0 14.4 5L14 2h-4l-.4 3A7 7 0 0 0 7.6 7l-2.5-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.5-1a7 7 0 0 0 2 2L10 22h4l.4-3a7 7 0 0 0 2-2l2.5 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div class="device-menu" id="deviceMenu">
+            <button class="menu-device active" type="button" data-device="PC Escritorio">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="3"
+                  y="4"
+                  width="18"
+                  height="13"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2" />
+              </svg>
+              <span>PC Escritorio</span><span class="menu-check">✓</span>
+            </button>
+            <button class="menu-device" type="button" data-device="Echo Dormitorio">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="7"
+                  y="3"
+                  width="10"
+                  height="18"
+                  rx="5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M10 8h4M10 16h4"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span>Echo Dormitorio</span><span class="menu-check">✓</span>
+            </button>
+            <button class="menu-device" type="button" data-device="Smart TV">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="3"
+                  y="5"
+                  width="18"
+                  height="13"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+              </svg>
+              <span>Smart TV</span><span class="menu-check">✓</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="main">
+          <section class="panel art-panel" aria-label="Carátula de la canción">
+            <div class="artwork">
+              <div class="forest"></div>
+              <div class="lake"></div>
+              <div class="cover-copy">
+                <strong id="coverTitle">Silencio</strong>
+                <small id="coverSubtitle">entre líneas</small>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel player" aria-label="Controles de reproducción">
+            <div class="now">Ahora suena</div>
+            <h1 class="track-title" id="trackTitle">Silencio</h1>
+            <p class="track-artist" id="trackArtist">Entre Líneas</p>
+            <div class="track-context" id="trackContext">Indie Acústico · Playlist</div>
+
+            <div class="timeline">
+              <span id="elapsed">1:24</span>
+              <input
+                class="range"
+                id="progress"
+                type="range"
+                min="0"
+                max="228"
+                value="84"
+                aria-label="Progreso de reproducción"
+              />
+              <span>3:48</span>
+            </div>
+
+            <div class="controls">
+              <button
+                class="control active"
+                id="shuffle"
+                type="button"
+                aria-label="Reproducción aleatoria"
+                aria-pressed="true"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M16 3h5v5M4 6h3.5c5 0 5 12 10 12H21M4 18h3.5c1.4 0 2.5-.9 3.5-2.2M15.5 8.2C16.2 6.9 17 6 18.5 6H21"
+                  />
+                </svg>
+              </button>
+              <button
+                class="control"
+                type="button"
+                aria-label="Canción anterior"
+                data-toast="Canción anterior"
+              >
+                <svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8v16ZM5 19V5" /></svg>
+              </button>
+              <button class="control play" id="play" type="button" aria-label="Pausar">
+                <svg id="playIcon" viewBox="0 0 24 24">
+                  <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+                </svg>
+              </button>
+              <button
+                class="control"
+                type="button"
+                aria-label="Canción siguiente"
+                data-toast="Canción siguiente"
+              >
+                <svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8V4ZM19 5v14" /></svg>
+              </button>
+              <button
+                class="control"
+                id="repeat"
+                type="button"
+                aria-label="Repetición"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"
+                  />
+                </svg>
+              </button>
+              <button
+                class="control voice"
+                id="voiceButton"
+                type="button"
+                aria-label="Buscar canción por voz"
+              >
+                <svg viewBox="0 0 24 24">
+                  <rect
+                    x="9"
+                    y="3"
+                    width="6"
+                    height="11"
+                    rx="3"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="voice-status" id="voiceStatus">
+              Toca el micrófono para buscar por voz
+            </div>
+          </section>
+        </div>
+
+        <footer class="playlist-strip" aria-label="Playlists autorizadas en el dock">
+          <button class="liked" type="button" data-playlist="Me gusta">
+            <span class="heart">♥</span>
+            <span><strong>Me gusta</strong><small>128 canciones</small></span>
+          </button>
+
+          <div class="scroll-wrap">
+            <div class="playlist-scroll" id="playlistScroll">
+              <button
+                class="playlist-card active"
+                type="button"
+                data-playlist="Viaje Nocturno"
+                data-title="Silencio"
+                data-artist="Entre Líneas"
+                data-context="Indie Acústico · Playlist"
+              >
+                <span
+                  class="thumb"
+                  style="--thumb: linear-gradient(145deg, #372a72, #ef7ba4)"
+                ></span>
+                <span><strong>Viaje Nocturno</strong><small>42 canciones</small></span>
+              </button>
+              <button
+                class="playlist-card"
+                type="button"
+                data-playlist="Enfoque Total"
+                data-title="Horizonte Azul"
+                data-artist="Calma Digital"
+                data-context="Focus · Playlist"
+              >
+                <span
+                  class="thumb"
+                  style="--thumb: linear-gradient(145deg, #0e4c71, #6473dc)"
+                ></span>
+                <span><strong>Enfoque Total</strong><small>38 canciones</small></span>
+              </button>
+              <button
+                class="playlist-card"
+                type="button"
+                data-playlist="Chill Vibes"
+                data-title="Aire de Verano"
+                data-artist="Costa Clara"
+                data-context="Chill · Playlist"
+              >
+                <span
+                  class="thumb"
+                  style="--thumb: linear-gradient(145deg, #187f85, #df8dae)"
+                ></span>
+                <span><strong>Chill Vibes</strong><small>56 canciones</small></span>
+              </button>
+              <button
+                class="playlist-card"
+                type="button"
+                data-playlist="Gym Mode"
+                data-title="Momentum"
+                data-artist="Pulse Theory"
+                data-context="Entrenamiento · Playlist"
+              >
+                <span
+                  class="thumb"
+                  style="--thumb: linear-gradient(145deg, #172d2b, #69dc7d)"
+                ></span>
+                <span><strong>Gym Mode</strong><small>61 canciones</small></span>
+              </button>
+              <button
+                class="playlist-card"
+                type="button"
+                data-playlist="Rock Clásico"
+                data-title="Ruta Abierta"
+                data-artist="Voltage Road"
+                data-context="Rock · Playlist"
+              >
+                <span
+                  class="thumb"
+                  style="--thumb: linear-gradient(145deg, #5e2f25, #e48b54)"
+                ></span>
+                <span><strong>Rock Clásico</strong><small>73 canciones</small></span>
+              </button>
+            </div>
+            <div class="scroll-hint" aria-hidden="true">›</div>
+          </div>
+        </footer>
+
+        <div class="voice-modal" id="voiceModal" aria-hidden="true">
+          <div class="voice-card">
+            <div class="voice-ring">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="9"
+                  y="3"
+                  width="6"
+                  height="11"
+                  rx="3"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <h2>¿Qué quieres escuchar?</h2>
+            <p>
+              La búsqueda por voz convertirá tu frase a texto antes de consultar
+              canciones, artistas o playlists.
+            </p>
+            <div class="recognized" id="recognizedText">Escuchando…</div>
+            <div class="voice-actions">
+              <button type="button" id="cancelVoice">Cancelar</button>
+              <button class="primary" type="button" id="confirmVoice">Buscar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="portrait">
+      <svg viewBox="0 0 24 24" fill="none">
+        <rect
+          x="7"
+          y="2"
+          width="10"
+          height="20"
+          rx="2"
+          stroke="currentColor"
+          stroke-width="2"
+        />
+        <path
+          d="M4 8a8 8 0 0 1 5-5M4 8V4M4 8h4"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      <h1>Gira el celular</h1>
+      <p>Desk Dock está diseñado para utilizarse horizontalmente.</p>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => [...document.querySelectorAll(s)];
+
+      let playing = true;
+      let toastTimer;
+      let voiceTimer;
+
+      function updateClock() {
+        $("#clock").textContent = new Date().toLocaleTimeString("es-CL", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function formatTime(seconds) {
+        return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+      }
+
+      function updateRange(el) {
+        const min = Number(el.min || 0),
+          max = Number(el.max || 100),
+          value = Number(el.value);
+        el.style.setProperty("--value", `${((value - min) / (max - min)) * 100}%`);
+      }
+
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 1500);
+      }
+
+      function setPlaying(value) {
+        playing = value;
+        $("#play").setAttribute("aria-label", playing ? "Pausar" : "Reproducir");
+        $("#playIcon").innerHTML = playing
+          ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+          : '<path d="m8 5 11 7-11 7V5Z"/>';
+      }
+
+      function closeDeviceMenu() {
+        $("#deviceMenu").classList.remove("open");
+        $("#deviceMenuButton").setAttribute("aria-expanded", "false");
+      }
+
+      function closeVoice() {
+        clearTimeout(voiceTimer);
+        $("#voiceModal").classList.remove("open");
+        $("#voiceModal").setAttribute("aria-hidden", "true");
+        $("#voiceButton").classList.remove("listening");
+        $("#voiceStatus").textContent = "Toca el micrófono para buscar por voz";
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      updateRange($("#progress"));
+
+      $("#deviceMenuButton").addEventListener("click", (event) => {
+        event.stopPropagation();
+        const menu = $("#deviceMenu");
+        const open = menu.classList.toggle("open");
+        $("#deviceMenuButton").setAttribute("aria-expanded", String(open));
+      });
+
+      $("#currentDeviceButton").addEventListener("click", (event) => {
+        event.stopPropagation();
+        $("#deviceMenuButton").click();
+      });
+
+      $$(".menu-device").forEach((button) => {
+        button.addEventListener("click", () => {
+          $$(".menu-device").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          $("#currentDevice").textContent = button.dataset.device;
+          closeDeviceMenu();
+          showToast(`Reproduciendo en ${button.dataset.device}`);
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !event.target.closest(".device-menu") &&
+          !event.target.closest("#deviceMenuButton") &&
+          !event.target.closest("#currentDeviceButton")
+        ) {
+          closeDeviceMenu();
+        }
+      });
+
+      $("#play").addEventListener("click", () => {
+        setPlaying(!playing);
+        showToast(playing ? "Reproducción reanudada" : "Reproducción pausada");
+      });
+
+      $("#progress").addEventListener("input", (event) => {
+        updateRange(event.target);
+        $("#elapsed").textContent = formatTime(Number(event.target.value));
+      });
+
+      setInterval(() => {
+        const progress = $("#progress");
+        if (!playing || document.hidden) return;
+        progress.value =
+          Number(progress.value) >= Number(progress.max) ? 0 : Number(progress.value) + 1;
+        $("#elapsed").textContent = formatTime(Number(progress.value));
+        updateRange(progress);
+      }, 1000);
+
+      ["shuffle", "repeat"].forEach((id) => {
+        $("#" + id).addEventListener("click", (event) => {
+          const active = event.currentTarget.classList.toggle("active");
+          event.currentTarget.setAttribute("aria-pressed", String(active));
+          showToast(
+            `${id === "shuffle" ? "Aleatorio" : "Repetición"} ${active ? "activado" : "desactivado"}`,
+          );
+        });
+      });
+
+      $$(".playlist-card").forEach((button) => {
+        button.addEventListener("click", () => {
+          $$(".playlist-card").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          $("#trackTitle").textContent = button.dataset.title;
+          $("#trackArtist").textContent = button.dataset.artist;
+          $("#trackContext").textContent = button.dataset.context;
+          $("#coverTitle").textContent = button.dataset.title;
+          $("#coverSubtitle").textContent = button.dataset.artist.toLowerCase();
+          $("#progress").value = 0;
+          $("#elapsed").textContent = "0:00";
+          updateRange($("#progress"));
+          setPlaying(true);
+          showToast(`Reproduciendo ${button.dataset.playlist}`);
+        });
+      });
+
+      $(".liked").addEventListener("click", () => {
+        $$(".playlist-card").forEach((item) => item.classList.remove("active"));
+        $("#trackTitle").textContent = "Tus canciones";
+        $("#trackArtist").textContent = "Me gusta";
+        $("#trackContext").textContent = "Colección personal";
+        $("#coverTitle").textContent = "Me gusta";
+        $("#coverSubtitle").textContent = "tu colección";
+        showToast("Reproduciendo canciones que te gustan");
+      });
+
+      $("#voiceButton").addEventListener("click", () => {
+        $("#voiceModal").classList.add("open");
+        $("#voiceModal").setAttribute("aria-hidden", "false");
+        $("#voiceButton").classList.add("listening");
+        $("#voiceStatus").textContent = "Escuchando…";
+        $("#recognizedText").textContent = "Escuchando…";
+        voiceTimer = setTimeout(() => {
+          $("#recognizedText").textContent = "“Pon música de Arctic Monkeys”";
+          $("#voiceStatus").textContent = "Frase detectada";
+        }, 1400);
+      });
+
+      $("#cancelVoice").addEventListener("click", closeVoice);
+      $("#confirmVoice").addEventListener("click", () => {
+        const phrase = $("#recognizedText").textContent;
+        closeVoice();
+        showToast(
+          phrase === "Escuchando…"
+            ? "No se detectó una frase"
+            : "Búsqueda de voz simulada",
+        );
+      });
+
+      $("#voiceModal").addEventListener("click", (event) => {
+        if (event.target === $("#voiceModal")) closeVoice();
+      });
+
+      $$("[data-toast]").forEach((button) => {
+        button.addEventListener("click", () => showToast(button.dataset.toast));
+      });
+    </script>
+  </body>
+</html>
