@@ -6,6 +6,10 @@ import {
   promptInstall,
   resolveInstallState,
 } from "@/pwa/installManager";
+import {
+  markAppInstalledEvent,
+  setDeferredInstallPrompt,
+} from "@/pwa/installPromptStore";
 import type { PwaInstallState } from "@/pwa/types";
 import { usePwaDisplayMode } from "@/pwa/usePwaDisplayMode";
 
@@ -24,12 +28,15 @@ export function usePwaInstall(): PwaInstallApi {
   useEffect(() => {
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
-      setDeferredPrompt(event as BeforeInstallPromptEventLike);
+      const promptEvent = event as BeforeInstallPromptEventLike;
+      setDeferredPrompt(promptEvent);
+      setDeferredInstallPrompt(promptEvent);
     };
 
     const onAppInstalled = () => {
       setDeferredPrompt(null);
       setAppInstalledEvent(true);
+      markAppInstalledEvent();
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
@@ -51,7 +58,9 @@ export function usePwaInstall(): PwaInstallApi {
     const outcome = await promptInstall(deferredPrompt);
     if (outcome === "accepted") {
       setDeferredPrompt(null);
+      setDeferredInstallPrompt(null);
       setAppInstalledEvent(true);
+      markAppInstalledEvent();
     }
     return outcome;
   }, [deferredPrompt]);
@@ -62,3 +71,4 @@ export function usePwaInstall(): PwaInstallApi {
     install,
   };
 }
+

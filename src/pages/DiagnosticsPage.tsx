@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { ROUTES } from "@/app/routes";
@@ -7,6 +7,7 @@ import { loadAppConfig, maskClientId } from "@/config/env";
 import { useDevices } from "@/devices/useDevices";
 import { usePlayback } from "@/playback/usePlayback";
 import { usePlayerCommands } from "@/player/commands/PlayerCommandsProvider";
+import { getPwaDiagnostics } from "@/pwa/pwaDiagnostics";
 
 import styles from "./Page.module.css";
 
@@ -21,6 +22,24 @@ export function DiagnosticsPage() {
   const { getDiagnostics: getDevicesDiagnostics } = useDevices();
   const { getDiagnostics: getCommandDiagnostics } = usePlayerCommands();
   const [copied, setCopied] = useState(false);
+  const [pwa, setPwa] = useState(() => getPwaDiagnostics());
+
+  useEffect(() => {
+    const refresh = () => setPwa(getPwaDiagnostics());
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    document.addEventListener("fullscreenchange", refresh);
+    const intervalId = window.setInterval(refresh, 4000);
+
+    return () => {
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("offline", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      document.removeEventListener("fullscreenchange", refresh);
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
   const info = useMemo(() => {
     const auth = getDiagnostics();
@@ -192,15 +211,28 @@ export function DiagnosticsPage() {
         label: "Reautorización recomendada",
         value: auth.reauthRecommendedAt ?? "—",
       },
+      { label: "pwa.displayMode", value: pwa.displayMode },
+      { label: "pwa.installed", value: flag(pwa.installed) },
       {
-        label: "Service Worker",
-        value: flag(typeof navigator !== "undefined" && "serviceWorker" in navigator),
+        label: "pwa.installPromptAvailable",
+        value: flag(pwa.installPromptAvailable),
       },
+      { label: "pwa.serviceWorkerState", value: pwa.serviceWorkerState },
+      { label: "pwa.serviceWorkerVersion", value: pwa.serviceWorkerVersion },
+      { label: "pwa.online", value: flag(pwa.online) },
       {
-        label: "Wake Lock",
-        value: flag(typeof navigator !== "undefined" && "wakeLock" in navigator),
+        label: "dock.fullscreenSupported",
+        value: flag(pwa.fullscreenSupported),
       },
-      { label: "Orientación", value: orientation },
+      { label: "dock.fullscreenActive", value: flag(pwa.fullscreenActive) },
+      {
+        label: "dock.orientationSupported",
+        value: flag(pwa.orientationSupported),
+      },
+      { label: "dock.wakeLockSupported", value: flag(pwa.wakeLockSupported) },
+      { label: "dock.wakeLockActive", value: flag(pwa.wakeLockActive) },
+      { label: "dock.dockModePreferred", value: flag(pwa.dockModePreferred) },
+      { label: "Orientación viewport", value: orientation },
       {
         label: "Viewport",
         value:
@@ -217,6 +249,7 @@ export function DiagnosticsPage() {
     getPlaybackDiagnostics,
     getDevicesDiagnostics,
     getCommandDiagnostics,
+    pwa,
   ]);
 
   const copySafeDiagnostics = async () => {
@@ -225,6 +258,7 @@ export function DiagnosticsPage() {
       playback: getPlaybackDiagnostics(),
       devices: getDevicesDiagnostics(),
       commands: getCommandDiagnostics(),
+      pwa: getPwaDiagnostics(),
     };
     const text = JSON.stringify(payload, null, 2);
     await navigator.clipboard.writeText(text);

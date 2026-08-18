@@ -1,3 +1,5 @@
+import { setActiveWakeLockStatus } from "@/pwa/wakeLockRegistry";
+
 export type WakeLockStatus = "active" | "inactive" | "unsupported";
 
 type WakeLockSentinelLike = {
@@ -42,7 +44,9 @@ export class ScreenWakeLockController {
   }
 
   private emit(): void {
-    this.onChange?.(this.getStatus());
+    const status = this.getStatus();
+    setActiveWakeLockStatus(status);
+    this.onChange?.(status);
   }
 
   private handleRelease = (): void => {
