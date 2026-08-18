@@ -5,7 +5,6 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "@/app/App";
 import { ConfigError, loadAppConfig } from "@/config/env";
-import { registerServiceWorker } from "@/pwa/registerServiceWorker";
 
 async function bootstrap() {
   try {
@@ -30,8 +29,7 @@ async function bootstrap() {
     return;
   }
 
-  // El cliente mock del dock no depende de MSW en el navegador.
-  await registerServiceWorker();
+  // Service Worker / updates: PwaProvider (vite-plugin-pwa, registerType prompt).
 
   const rootElement = document.getElementById("root");
   if (!rootElement) {

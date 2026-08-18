@@ -6,7 +6,11 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  /* env(safe-area-*) es 0 en desktop; no cambia el look en PC. */
+  padding: max(var(--space-3), env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-3), env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
   overflow: hidden;
 }
 

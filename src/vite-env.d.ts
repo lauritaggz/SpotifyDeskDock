@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+/// <reference types="vite-plugin-pwa/client" />
 
 interface ImportMetaEnv {
   readonly VITE_APP_ENV: string;
@@ -10,6 +11,7 @@ interface ImportMetaEnv {
   readonly VITE_ENABLE_DEBUG_PANEL: string;
   readonly VITE_MOCK_SCENARIO: string;
   readonly VITE_ENABLE_E2E_OVERRIDES?: string;
+  readonly VITE_ENABLE_LIQUID_GLASS?: string;
 }
 
 interface ImportMeta {

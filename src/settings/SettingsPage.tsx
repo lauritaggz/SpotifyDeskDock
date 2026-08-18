@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { ROUTES } from "@/app/routes";
 import { SpotifyAccountCard } from "@/auth/components/SpotifyAccountCard";
 import { loadAppConfig } from "@/config/env";
+import { DockModeSection } from "@/pwa/components/DockModeSection";
+import { PwaInstallSection } from "@/pwa/components/PwaInstallSection";
 import { MOCK_DEVICES, MOCK_PLAYLISTS } from "@/spotify/mock/fixtures";
 import { createMockVoiceSearchProvider } from "@/voice/mockVoiceSearchProvider";
 
@@ -47,6 +49,9 @@ export function SettingsPage() {
           <h2 id="account-heading">Cuenta de Spotify</h2>
           <SpotifyAccountCard />
         </section>
+
+        <PwaInstallSection />
+        <DockModeSection />
 
         <section className={styles.card} aria-labelledby="device-heading">
           <h2 id="device-heading">Dispositivo preferido</h2>
